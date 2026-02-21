@@ -1,0 +1,654 @@
+{
+  "name": "ftr_mauricio_bot",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3977b08d-2665-458e-ad0b-7fc8b97a6360",
+              "name": "city",
+              "value": "={{ $json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "d00642e8-ff14-4c2e-b948-130581cc3eb3",
+              "name": "temp",
+              "value": "={{ $json.main.temp.toFixed(0).replace(\".\", \",\") + \"°C\" }}",
+              "type": "string"
+            },
+            {
+              "id": "bf4310d5-9b92-43e3-9d25-07f5e437c9a8",
+              "name": "feels_like",
+              "value": "={{ $json.main.feels_like.toFixed(0).replace(\".\", \",\") + \"°C\" }}",
+              "type": "string"
+            },
+            {
+              "id": "32474b46-c0e5-4b7d-b566-2d8f54d55f0a",
+              "name": "temp_min",
+              "value": "={{ $json.main.temp_min.toFixed(0).replace(\".\", \",\") + \"°C\" }}",
+              "type": "string"
+            },
+            {
+              "id": "bb312b46-2bb5-4919-8446-e52d745e4c57",
+              "name": "temp_max",
+              "value": "={{ $json.main.temp_max.toFixed(0).replace(\".\", \",\") + \"°C\" }}",
+              "type": "string"
+            },
+            {
+              "id": "187ca532-325c-43a3-b5d4-0f3d34874490",
+              "name": "humidity",
+              "value": "={{ $json.main.humidity.toFixed(0).replace(\".\", \",\") + \"%\" }}",
+              "type": "string"
+            },
+            {
+              "id": "68e24f36-9dd4-4d2c-92a3-a7b4e1d8b922",
+              "name": "description",
+              "value": "={{ $json.weather[0].description }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        672,
+        -320
+      ],
+      "id": "7d213504-617b-4915-b02b-7174bf7f05d4",
+      "name": "Set data"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.error }}",
+                    "rightValue": "city not found",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "00cace14-571d-4a04-8d4f-53a1e9c1443b"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "cidade não encontrada"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "560957fd-afb9-440d-97a0-38d2c8e24ded",
+                    "leftValue": "={{ $json.error }}",
+                    "rightValue": "cidade não encontrada",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEquals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "outros erros"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        880,
+        112
+      ],
+      "id": "4c286e6d-536b-4c66-8d1a-09ededfb6b18",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f03c9147-c801-46a5-b5f9-098ada8114d5",
+              "name": "error",
+              "value": "={{ JSON.parse(JSON.parse($json.error.message.split(' - ')[1])).message }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        672,
+        112
+      ],
+      "id": "ff6bb403-58a0-4c56-885e-0e186529df9b",
+      "name": "Set error"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f03c9147-c801-46a5-b5f9-098ada8114d5",
+              "name": "message",
+              "value": "=❌ Erro: {{ $json.error }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1200,
+        192
+      ],
+      "id": "4ba6daf5-e413-4bc9-bbb4-3e885d5edd40",
+      "name": "Set other errors message"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f03c9147-c801-46a5-b5f9-098ada8114d5",
+              "name": "message",
+              "value": "=❌ Cidade não encontrada. Use o formato Cidade,UF (ex.: São Paulo,SP).",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1200,
+        0
+      ],
+      "id": "27af1ee2-d6ad-41ac-8ff9-7d36658e67dd",
+      "name": "Set no city found message"
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -336,
+        -112
+      ],
+      "id": "46d12c4e-02d5-4711-90ca-87e5de4eee12",
+      "name": "Trigger",
+      "webhookId": "c643e2ea-2acf-4842-82f6-8d7c37e811e2",
+      "credentials": {
+        "telegramApi": {
+          "id": "PSbesiBQ9wkwSutW",
+          "name": "ftr_mauricio_bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "679ba145-016b-4f76-9cb5-8f15710c056a",
+              "name": "message",
+              "value": "={{ $json.message }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1456,
+        -96
+      ],
+      "id": "0d020574-ae9e-45f9-af76-17b77ef51d74",
+      "name": "Set message"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.message }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1632,
+        -96
+      ],
+      "id": "4b1e0a3a-d638-4a88-94ed-cab6ee7fb1c0",
+      "name": "Send message",
+      "webhookId": "25495090-4f34-4948-a96b-00d186285ada",
+      "credentials": {
+        "telegramApi": {
+          "id": "PSbesiBQ9wkwSutW",
+          "name": "ftr_mauricio_bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://api.openweathermap.org/data/2.5/weather",
+        "sendQuery": true,
+        "specifyQuery": "json",
+        "jsonQuery": "={\n  \"q\": {{ $json.queue.toJsonString() }},\n  \"units\": \"metric\",\n  \"lang\": \"pt_br\",\n  \"appid\": {{ $('Set secrets').item.json.OPENWEATHER_API_KEY.toJsonString() }}\n} ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        400,
+        -112
+      ],
+      "id": "cc3f6f2b-7505-48ee-8865-882f8df153d1",
+      "name": "OpenWheater",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6f7b2d93-5f67-4e34-8461-87b4f4951e1d",
+              "name": "queue",
+              "value": "={{ $json.city }},{{ $json.state }},{{ $json.country }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        -112
+      ],
+      "id": "12a86dd4-3548-4e84-8a9f-af8c3ee3c6f7",
+      "name": "Set queue"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d1dfb8f9-9c8a-4555-9f83-2121b257ff74",
+              "name": "city",
+              "value": "={{ $('Trigger').first().json.message.text.split(',')[0].toTitleCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "7945b1b8-16e2-4c2d-ac14-b7db276fcff6",
+              "name": "state",
+              "value": "={{ $('Trigger').first().json.message.text.split(', ')[1].toLowerCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "eef05117-706a-437b-8ddc-4ef8c46bfef4",
+              "name": "country",
+              "value": "br",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        32,
+        -112
+      ],
+      "id": "a7c0e209-e185-4e5f-b12c-9b14633fab81",
+      "name": "Set variables"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Você é um bot do Telegram que recebe o nome de uma cidade com os dados do clima da mesma. Sua função é montar uma mensagem para responder ao usuário com todos os dados recebidos.\n\nExemplo: 🌤️ A temperatura em Rio de Janeiro é de 25°C, com sensação térmica de 25°C. A mínima do dia é de 23°C com máxima de 26°C, com umidade do ar de 82%\n\nSegue os dados:\n\n{{ $json.toJsonString() }} ",
+        "options": {
+          "systemMessage": "Responda sempre em português brasileiro. Não invente informaçãos, sua função é somente formatar os dados recebidos em uma mensagem mais amigável"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        848,
+        -320
+      ],
+      "id": "3a602a36-c549-4a48-96dd-51c33f24ea64",
+      "name": "AI Agent",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.0-flash-lite",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        848,
+        -128
+      ],
+      "id": "bee48b7d-bfbe-4f97-b786-e28454f1282c",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "MbNIc5t21fEveKrP",
+          "name": "ftr_rocketseat"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f03c9147-c801-46a5-b5f9-098ada8114d5",
+              "name": "message",
+              "value": "=🌤️ A temperatura em {{ $('Set data').item.json.city }} é de {{ $('Set data').item.json.temp }}, com sensação térmica de {{ $('Set data').item.json.feels_like }}. A mínima do dia é de {{ $('Set data').item.json.temp_min }} com máxima de {{ $('Set data').item.json.temp_max }}, com umidade do ar de {{ $('Set data').item.json.humidity }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1200,
+        -192
+      ],
+      "id": "82073661-4219-438f-9ea8-6a1b9b4e7842",
+      "name": "Set sucess message"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "572eeb95-3627-4504-af0b-914f534bcf8b",
+              "name": "message",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1200,
+        -416
+      ],
+      "id": "6fd689ac-24d2-4a2a-98d5-38567780e919",
+      "name": "Set Gemini message"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "dd06075d-77fa-4f7e-b154-84c0d7f868b6",
+              "name": "OPENWEATHER_API_KEY",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -144,
+        -112
+      ],
+      "id": "7ba8255c-0861-4be3-8c75-9286197c0958",
+      "name": "Set secrets"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Set error": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Set no city found message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set other errors message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set data": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set secrets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set no city found message": {
+      "main": [
+        [
+          {
+            "node": "Set message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set other errors message": {
+      "main": [
+        [
+          {
+            "node": "Set message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set message": {
+      "main": [
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenWheater": {
+      "main": [
+        [
+          {
+            "node": "Set data",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set queue": {
+      "main": [
+        [
+          {
+            "node": "OpenWheater",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set variables": {
+      "main": [
+        [
+          {
+            "node": "Set queue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Set Gemini message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set sucess message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set sucess message": {
+      "main": [
+        [
+          {
+            "node": "Set message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Gemini message": {
+      "main": [
+        [
+          {
+            "node": "Set message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set secrets": {
+      "main": [
+        [
+          {
+            "node": "Set variables",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "43ca3a6c-3798-41c6-a180-d9d756f078cc",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "16ad86c7baa4d5f9d8b6e701b7067fe4437607986062339c19621882fa7bba31"
+  },
+  "id": "Gc28dBWGqF_VQFSHNtz_u",
+  "tags": []
+}
